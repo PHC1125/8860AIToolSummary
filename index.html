@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tool Summary | MEDD 8860</title>
+    <style>
+        :root {
+            /* HKU Branding Colors */
+            --hku-green: #00A681;
+            --hku-dark: #2c3e50;
+            --light-bg: #f8f9fa;
+            --text-color: #333;
+            --card-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-bg);
+            overflow-x: hidden;
+        }
+
+        /* --- Background Animation Canvas --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* --- Header --- */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 1rem;
+        }
+
+        .logo-container img {
+            height: 80px;
+            width: auto;
+            display: block;
+        }
+
+        .header-text h1 {
+            font-size: 1.8rem;
+            color: var(--hku-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-text p {
+            color: var(--hku-green);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        /* --- Navigation / Filters --- */
+        .filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 2rem 0;
+            padding: 0 1rem;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid var(--hku-green);
+            color: var(--hku-green);
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--hku-green);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 166, 129, 0.3);
+        }
+
+        /* --- Main Content Grid --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .intro-text {
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* --- Cards --- */
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--hku-green);
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+        }
+
+        .card.hidden {
+            display: none;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-type {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--hku-dark);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .card-desc {
+            margin-bottom: 1.5rem;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .view-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--light-bg);
+            color: var(--hku-dark);
+            text-align: center;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: auto;
+        }
+
+        .view-btn:hover {
+            background: var(--hku-dark);
+            color: white;
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            max-height: 85vh;
+            border-radius: 12px;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(20px);
+            transition: var(--transition);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            background: var(--hku-green);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-title {
+            font-weight: 700;
+            color: var(--hku-dark);
+            margin-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.3rem;
+        }
+
+        .detail-list {
+            list-style: none;
+        }
+
+        .detail-list li {
+            position: relative;
+            padding-left: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-list li::before {
+            content: "•";
+            color: var(--hku-green);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .tag-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: #eee;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: var(--hku-dark);
+            color: white;
+            margin-top: 4rem;
+        }
+
+        .analyst-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            header {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+            }
+            .logo-container {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Interactive Background -->
+<canvas id="particle-canvas"></canvas>
+
+<header>
+    <div class="logo-container">
+        <!-- Placeholder for attachment -->
+        <img src="logo.jpg" alt="Faculty of Education, The University of Hong Kong" onerror="this.style.display='none'; this.parentElement.innerHTML='<h2 style=\'color:var(--hku-green)\'>HKU Education</h2>'">
+    </div>
+    <div class="header-text">
+        <h1>AI Tool Summary</h1>
+        <p>From All MEDD 8860 Students</p>
+    </div>
+</header>
+
+<div class="container">
+    <div class="intro-text">
+        <h2>Comprehensive Report on AI Tools</h2>
+        <p>This platform provides a comprehensive analysis of various Generative AI tools as documented by students in their project reports. It highlights capabilities, strengths, and weaknesses drawn directly from real-world user experiences.</p>
+    </div>
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterSelection('all')">All Tools</button>
+        <button class="filter-btn" onclick="filterSelection('research')">Research & Text</button>
+        <button class="filter-btn" onclick="filterSelection('image')">Image Gen</button>
+        <button class="filter-btn" onclick="filterSelection('video')">Video & Multimodal</button>
+        <button class="filter-btn" onclick="filterSelection('audio')">Audio & Music</button>
+        <button class="filter-btn" onclick="filterSelection('writing')">Writing Aids</button>
+    </div>
+
+    <div class="grid" id="cards-grid">
+        <!-- Javascript will populate this -->
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <h3>Conclusion</h3>
+        <p style="max-width: 800px; margin: 0 auto;">The student project reports reveal a vibrant ecosystem of Generative AI tools. While AI excels at generating assets, human intelligence remains indispensable for ensuring accuracy, quality, and narrative.</p>
+        <br>
+        <p>&copy; 2025 Faculty of Education, The University of Hong Kong. MEDD 8860.</p>
+    </div>
+</footer>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modal-title">Tool Name</h2>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-body">
+            <!-- Content injected here -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Data Source ---
+    const tools = [
+        {
+            id: 1,
+            name: "ChatGPT",
+            category: "research",
+            desc: "Versatile conversational AI for brainstorming, outlining, coding, and research.",
+            adv: ["Versatility: Handles creative writing to coding.", "Coherent Responses: Strong starting points.", "Overcoming 'blank page anxiety'.", "Language Refinement: Polishes academic vocabulary."],
+            lim: ["Risk of Hallucinations: Can fabricate facts.", "Knowledge Cut-offs: Not always up-to-date.", "Generic Language: Requires editing.", "Accessibility Issues (VPN required in some regions)."],
+            note: "Note: References to GPT-5 reflect future-facing terminology."
+        },
+        {
+            id: 2,
+            name: "DeepSeek",
+            category: "research",
+            desc: "Open-source, multi-modal LLM with real-time web search integration.",
+            adv: ["Integrated Web Search: Real-time info retrieval.", "Provides Specific Examples.", "Improves Readability of complex concepts."],
+            lim: ["Inconsistent Reliability: Needs fact-checking.", "Insufficient Academic Rigor.", "Verbose Output: Tends to be lengthy.", "Uncontrolled Word Count."],
+            note: ""
+        },
+        {
+            id: 3,
+            name: "Google Gemini",
+            category: "research",
+            desc: "Integrated with Google Search for verifying information and accessing sources.",
+            adv: ["Verifiable Sources: Authentic, citable links.", "Well-Structured Content.", "Strong Design Sense (HTML generation)."],
+            lim: ["General or Inaccurate Details: Requires refinement."],
+            note: ""
+        },
+        {
+            id: 4,
+            name: "Doubao (豆包)",
+            category: "research",
+            desc: "ByteDance AI integrated with WeChat/Douyin. Good for Chinese context.",
+            adv: ["Cost-Effective: Free basic functions.", "Rapid Generation.", "Data Structuring: Organizes text into tables."],
+            lim: ["Language Focus: Weaker in English.", "Information Reliability.", "Unstable Media Quality.", "Limited Conversational Memory."],
+            note: ""
+        },
+        {
+            id: 5,
+            name: "Grok",
+            category: "research",
+            desc: "Used for article content and detailed explanations of complex topics.",
+            adv: ["Provides in-depth explanations supported by references."],
+            lim: ["Explanations can be overly complex or lengthy."],
+            note: ""
+        },
+        {
+            id: 6,
+            name: "Other Research Tools",
+            category: "research",
+            desc: "SCISPACE, PubMed AI, and Perplexity AI for academic literature.",
+            adv: ["SCISPACE/PubMed: Quick ID of peer-reviewed studies.", "Perplexity: Clear citation of sources."],
+            lim: ["Perplexity: Free version has restricted access."],
+            note: "Analyst's Note: LLMs are powerful but unreliable; 'AI for drafts, human for polish'."
+        },
+        {
+            id: 7,
+            name: "Midjourney",
+            category: "image",
+            desc: "Generates high-quality, photorealistic images from text prompts.",
+            adv: ["8K photorealistic images with high detail.", "Great for product mockups and artistic visuals."],
+            lim: ["Accessibility: Requires Discord/VPN.", "Inconsistent Features (e.g., hands).", "Licensing: Subscription needed for commercial use."],
+            note: ""
+        },
+        {
+            id: 8,
+            name: "Canva AI",
+            category: "image",
+            desc: "Integrated suite for infographics, layouts, and simple image generation.",
+            adv: ["User-Friendly: No design skills needed.", "Efficiency: Rapid creation of graphics."],
+            lim: ["Limited Customization.", "Inconsistent Output quality.", "Cost: Advanced features require payment."],
+            note: ""
+        },
+        {
+            id: 9,
+            name: "Napkin AI",
+            category: "image",
+            desc: "Creates conceptual diagrams and flowcharts directly from text.",
+            adv: ["Convenience: Visuals from pasted text.", "Aesthetics: Clean, minimalist style."],
+            lim: ["Misinterpretation of relationships.", "Too simple for data-intensive charts."],
+            note: ""
+        },
+        {
+            id: 10,
+            name: "Jimeng / Dreamina",
+            category: "image",
+            desc: "Generates short videos, animations, and storyboards from text.",
+            adv: ["Effective for storyboards.", "Consistent artistic style."],
+            lim: ["Short Duration (5-10s).", "Text Rendering Issues.", "Inconsistent adherence to prompts."],
+            note: "Analyst's Note: Visual tools are great for ideation but lack fine control."
+        },
+        {
+            id: 11,
+            name: "CapCut",
+            category: "video",
+            desc: "Video editing app with AI text-to-video, captions, and voiceovers.",
+            adv: ["User-Friendly Interface.", "Powerful Free Features.", "Efficient Workflow."],
+            lim: ["Lacks Emotional Nuance in voice.", "Unnatural Phrasing.", "Paid Features for advanced effects."],
+            note: ""
+        },
+        {
+            id: 12,
+            name: "Synthesia AI",
+            category: "video",
+            desc: "Creates informational videos using AI avatars and scripts.",
+            adv: ["No camera/actors needed.", "Professional look."],
+            lim: ["High Pricing.", "Struggles to match duration to script."],
+            note: ""
+        },
+        {
+            id: 13,
+            name: "Sora & Kling",
+            category: "video",
+            desc: "Advanced text-to-video models for high-fidelity clips.",
+            adv: ["High visual quality.", "Matches described scenarios closely."],
+            lim: ["Short Clip Duration (5-10s).", "Narrative Coherence issues.", "No Native Audio."],
+            note: "Analyst's Note: Trade-off between automation and narrative control."
+        },
+        {
+            id: 14,
+            name: "Suno",
+            category: "audio",
+            desc: "Creates complete songs (vocals + music) from text prompts.",
+            adv: ["Aligns well with themes/moods.", "Effective for custom background audio."],
+            lim: ["Vocals often cannot be removed."],
+            note: ""
+        },
+        {
+            id: 15,
+            name: "ElevenLabs",
+            category: "audio",
+            desc: "Sophisticated text-to-speech for natural voiceovers.",
+            adv: ["Clear, lifelike narration.", "Elevates production value."],
+            lim: ["Limited Voice Selection.", "Unnatural Phrasing in long sentences.", "Usage Quota limits."],
+            note: "Analyst's Note: Audio tools offer polish but struggle with jargon."
+        },
+        {
+            id: 16,
+            name: "Grammarly",
+            category: "writing",
+            desc: "Writing assistant for grammar, spelling, and tone.",
+            adv: ["Identifies small errors.", "Suggests professional academic language."],
+            lim: ["Restricted free version.", "Flags technical terms incorrectly."],
+            note: ""
+        },
+        {
+            id: 17,
+            name: "QuillBot",
+            category: "writing",
+            desc: "Paraphrasing tool to humanize or rephrase text.",
+            adv: ["Improves readability.", "Checks fluency."],
+            lim: ["'Humanized' output can sound unnatural."],
+            note: "Analyst's Note: These are digital proofreaders, not editors."
+        }
+    ];
+
+    // --- Populate Grid ---
+    const grid = document.getElementById('cards-grid');
+
+    function renderCards(filter) {
+        grid.innerHTML = '';
+        tools.forEach(tool => {
+            if (filter === 'all' || tool.category === filter) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="card-type">${getCategoryName(tool.category)}</span>
+                        <h3 class="card-title">${tool.name}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-desc">${tool.desc}</p>
+                        <button class="view-btn" onclick="openModal(${tool.id})">View Analysis</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        });
+    }
+
+    function getCategoryName(cat) {
+        const names = {
+            'research': 'Research & AI Assistant',
+            'image': 'Image Generation',
+            'video': 'Video & Multimodal',
+            'audio': 'Audio & Music',
+            'writing': 'Writing Aid'
+        };
+        return names[cat] || 'General';
+    }
+
+    // --- Filter Logic ---
+    function filterSelection(category) {
+        // Update buttons
+        const buttons = document.getElementsByClassName('filter-btn');
+        for (let btn of buttons) {
+            btn.classList.remove('active');
+            if (btn.textContent.toLowerCase().includes(category) || (category === 'all' && btn.textContent.includes('All'))) {
+                // Simple approximation for demo; ideally use IDs
+            }
+        }
+        event.target.classList.add('active');
+        renderCards(category);
+    }
+
+    // --- Modal Logic ---
+    const modal = document.getElementById('modal');
+    const mTitle = document.getElementById('modal-title');
+    const mBody = document.getElementById('modal-body');
+
+    function openModal(id) {
+        const tool = tools.find(t => t.id === id);
+        mTitle.innerText = tool.name;
+        
+        let advHtml = tool.adv.map(a => `<li>${a}</li>`).join('');
+        let limHtml = tool.lim.map(l => `<li>${l}</li>`).join('');
+        
+        mBody.innerHTML = `
+            <div class="detail-section">
+                <div class="detail-title">Description</div>
+                <p>${tool.desc}</p>
+            </div>
+            <div class="detail-section">
+                <div class="detail-title" style="color: #28a745;">Advantages</div>
+                <ul class="detail-list">${advHtml}</ul>
+            </div>
+            <div class="detail-section">
+                <div class="detail-title" style="color: #dc3545;">Limitations</div>
+                <ul class="detail-list">${limHtml}</ul>
+            </div>
+            ${tool.note ? `<div class="analyst-note">${tool.note}</div>` : ''}
+        `;
+        
+        modal.classList.add('open');
+    }
+
+    function closeModal() {
+        modal.classList.remove('open');
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+
+    // Initial Render
+    renderCards('all');
+
+    // --- Particle Animation (Canvas) ---
+    const canvas = document.getElementById("particle-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.size = Math.random() * 2 + 1;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = "#00A681"; // HKU Green particles
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = [];
+        const count = Math.min(window.innerWidth / 10, 100);
+        for (let i = 0; i < count; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, index) => {
+            p.update();
+            p.draw();
+            // Draw connections
+            for (let j = index + 1; j < particles.length; j++) {
+                const p2 = particles[j];
+                const dx = p.x - p2.x;
+                const dy = p.y - p2.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 150) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(0, 166, 129, ${1 - dist/150})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+            }
+        });
+        requestAnimationFrame(animate);
+    }
+
+    initParticles();
+    animate();
+
+</script>
+
+</body>
+</html>
