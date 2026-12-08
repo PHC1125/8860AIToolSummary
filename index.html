@@ -323,6 +323,69 @@
             font-size: 0.9rem;
         }
 
+        .new-badge {
+            display: inline-block;
+            background: var(--hku-green);
+            color: white;
+            border-radius: 10px;
+            padding: 0 0.5rem;
+            margin-left: 0.4rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.5px;
+        }
+
+        .usage-line {
+            font-size: 0.85rem;
+            color: var(--hku-green);
+            font-weight: 600;
+            margin-top: -0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .student-quote {
+            border-left: 3px solid var(--hku-green);
+            background: #f3fbf8;
+            padding: 0.7rem 1rem;
+            margin: 0 0 0.8rem;
+            font-size: 0.93rem;
+            color: #444;
+        }
+
+        .student-quote cite {
+            display: block;
+            margin-top: 0.3rem;
+            font-style: normal;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--hku-dark);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            min-width: 140px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.5rem;
+            color: var(--hku-green);
+        }
+
+        .stat span {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
         /* Responsive */
         @media (min-width: 768px) {
             header {
@@ -356,6 +419,12 @@
     <div class="intro-text">
         <h2>Comprehensive Report on AI Tools</h2>
         <p>This platform provides a comprehensive analysis of various Generative AI tools as documented by students in their project reports. It highlights capabilities, strengths, and weaknesses drawn directly from real-world user experiences.</p>
+        <p style="margin-top: 1rem;">Updated December 2026 with the Assignment 2 AI use documentation from the 2026 cohort. Tools marked "New in 2026" were first reported this year, and every card shows how many 2026 students used it.</p>
+        <div class="stats-row">
+            <div class="stat"><strong>30</strong><span>students with AI documentation</span></div>
+            <div class="stat"><strong>5.5</strong><span>AI tools per student (average)</span></div>
+            <div class="stat"><strong>56</strong><span>different AI tools named</span></div>
+        </div>
     </div>
 
     <div class="filters">
@@ -365,6 +434,8 @@
         <button class="filter-btn" onclick="filterSelection('video')">Video & Multimodal</button>
         <button class="filter-btn" onclick="filterSelection('audio')">Audio & Music</button>
         <button class="filter-btn" onclick="filterSelection('writing')">Writing Aids</button>
+        <button class="filter-btn" onclick="filterSelection('agent')">Coding & Agents</button>
+        <button class="filter-btn" onclick="filterSelection('new')">New in 2026</button>
     </div>
 
     <div class="grid" id="cards-grid">
@@ -377,7 +448,7 @@
         <h3>Conclusion</h3>
         <p style="max-width: 800px; margin: 0 auto;">The student project reports reveal a vibrant ecosystem of Generative AI tools. While AI excels at generating assets, human intelligence remains indispensable for ensuring accuracy, quality, and narrative.</p>
         <br>
-        <p>&copy; 2025 Faculty of Education, The University of Hong Kong. MEDD 8860.</p>
+        <p>&copy; 2025&ndash;2026 Faculty of Education, The University of Hong Kong. MEDD 8860.</p>
     </div>
 </footer>
 
@@ -397,160 +468,1158 @@
 <script>
     // --- Data Source ---
     const tools = [
-        {
-            id: 1,
-            name: "ChatGPT",
-            category: "research",
-            desc: "Versatile conversational AI for brainstorming, outlining, coding, and research.",
-            adv: ["Versatility: Handles creative writing to coding.", "Coherent Responses: Strong starting points.", "Overcoming 'blank page anxiety'.", "Language Refinement: Polishes academic vocabulary."],
-            lim: ["Risk of Hallucinations: Can fabricate facts.", "Knowledge Cut-offs: Not always up-to-date.", "Generic Language: Requires editing.", "Accessibility Issues (VPN required in some regions)."],
-            note: "Note: References to GPT-5 reflect future-facing terminology."
-        },
-        {
-            id: 2,
-            name: "DeepSeek",
-            category: "research",
-            desc: "Open-source, multi-modal LLM with real-time web search integration.",
-            adv: ["Integrated Web Search: Real-time info retrieval.", "Provides Specific Examples.", "Improves Readability of complex concepts."],
-            lim: ["Inconsistent Reliability: Needs fact-checking.", "Insufficient Academic Rigor.", "Verbose Output: Tends to be lengthy.", "Uncontrolled Word Count."],
-            note: ""
-        },
-        {
-            id: 3,
-            name: "Google Gemini",
-            category: "research",
-            desc: "Integrated with Google Search for verifying information and accessing sources.",
-            adv: ["Verifiable Sources: Authentic, citable links.", "Well-Structured Content.", "Strong Design Sense (HTML generation)."],
-            lim: ["General or Inaccurate Details: Requires refinement."],
-            note: ""
-        },
-        {
-            id: 4,
-            name: "Doubao (豆包)",
-            category: "research",
-            desc: "ByteDance AI integrated with WeChat/Douyin. Good for Chinese context.",
-            adv: ["Cost-Effective: Free basic functions.", "Rapid Generation.", "Data Structuring: Organizes text into tables."],
-            lim: ["Language Focus: Weaker in English.", "Information Reliability.", "Unstable Media Quality.", "Limited Conversational Memory."],
-            note: ""
-        },
-        {
-            id: 5,
-            name: "Grok",
-            category: "research",
-            desc: "Used for article content and detailed explanations of complex topics.",
-            adv: ["Provides in-depth explanations supported by references."],
-            lim: ["Explanations can be overly complex or lengthy."],
-            note: ""
-        },
-        {
-            id: 6,
-            name: "Other Research Tools",
-            category: "research",
-            desc: "SCISPACE, PubMed AI, and Perplexity AI for academic literature.",
-            adv: ["SCISPACE/PubMed: Quick ID of peer-reviewed studies.", "Perplexity: Clear citation of sources."],
-            lim: ["Perplexity: Free version has restricted access."],
-            note: "Analyst's Note: LLMs are powerful but unreliable; 'AI for drafts, human for polish'."
-        },
-        {
-            id: 7,
-            name: "Midjourney",
-            category: "image",
-            desc: "Generates high-quality, photorealistic images from text prompts.",
-            adv: ["8K photorealistic images with high detail.", "Great for product mockups and artistic visuals."],
-            lim: ["Accessibility: Requires Discord/VPN.", "Inconsistent Features (e.g., hands).", "Licensing: Subscription needed for commercial use."],
-            note: ""
-        },
-        {
-            id: 8,
-            name: "Canva AI",
-            category: "image",
-            desc: "Integrated suite for infographics, layouts, and simple image generation.",
-            adv: ["User-Friendly: No design skills needed.", "Efficiency: Rapid creation of graphics."],
-            lim: ["Limited Customization.", "Inconsistent Output quality.", "Cost: Advanced features require payment."],
-            note: ""
-        },
-        {
-            id: 9,
-            name: "Napkin AI",
-            category: "image",
-            desc: "Creates conceptual diagrams and flowcharts directly from text.",
-            adv: ["Convenience: Visuals from pasted text.", "Aesthetics: Clean, minimalist style."],
-            lim: ["Misinterpretation of relationships.", "Too simple for data-intensive charts."],
-            note: ""
-        },
-        {
-            id: 10,
-            name: "Jimeng / Dreamina",
-            category: "image",
-            desc: "Generates short videos, animations, and storyboards from text.",
-            adv: ["Effective for storyboards.", "Consistent artistic style."],
-            lim: ["Short Duration (5-10s).", "Text Rendering Issues.", "Inconsistent adherence to prompts."],
-            note: "Analyst's Note: Visual tools are great for ideation but lack fine control."
-        },
-        {
-            id: 11,
-            name: "CapCut",
-            category: "video",
-            desc: "Video editing app with AI text-to-video, captions, and voiceovers.",
-            adv: ["User-Friendly Interface.", "Powerful Free Features.", "Efficient Workflow."],
-            lim: ["Lacks Emotional Nuance in voice.", "Unnatural Phrasing.", "Paid Features for advanced effects."],
-            note: ""
-        },
-        {
-            id: 12,
-            name: "Synthesia AI",
-            category: "video",
-            desc: "Creates informational videos using AI avatars and scripts.",
-            adv: ["No camera/actors needed.", "Professional look."],
-            lim: ["High Pricing.", "Struggles to match duration to script."],
-            note: ""
-        },
-        {
-            id: 13,
-            name: "Sora & Kling",
-            category: "video",
-            desc: "Advanced text-to-video models for high-fidelity clips.",
-            adv: ["High visual quality.", "Matches described scenarios closely."],
-            lim: ["Short Clip Duration (5-10s).", "Narrative Coherence issues.", "No Native Audio."],
-            note: "Analyst's Note: Trade-off between automation and narrative control."
-        },
-        {
-            id: 14,
-            name: "Suno",
-            category: "audio",
-            desc: "Creates complete songs (vocals + music) from text prompts.",
-            adv: ["Aligns well with themes/moods.", "Effective for custom background audio."],
-            lim: ["Vocals often cannot be removed."],
-            note: ""
-        },
-        {
-            id: 15,
-            name: "ElevenLabs",
-            category: "audio",
-            desc: "Sophisticated text-to-speech for natural voiceovers.",
-            adv: ["Clear, lifelike narration.", "Elevates production value."],
-            lim: ["Limited Voice Selection.", "Unnatural Phrasing in long sentences.", "Usage Quota limits."],
-            note: "Analyst's Note: Audio tools offer polish but struggle with jargon."
-        },
-        {
-            id: 16,
-            name: "Grammarly",
-            category: "writing",
-            desc: "Writing assistant for grammar, spelling, and tone.",
-            adv: ["Identifies small errors.", "Suggests professional academic language."],
-            lim: ["Restricted free version.", "Flags technical terms incorrectly."],
-            note: ""
-        },
-        {
-            id: 17,
-            name: "QuillBot",
-            category: "writing",
-            desc: "Paraphrasing tool to humanize or rephrase text.",
-            adv: ["Improves readability.", "Checks fluency."],
-            lim: ["'Humanized' output can sound unnatural."],
-            note: "Analyst's Note: These are digital proofreaders, not editors."
-        }
-    ];
+  {
+    "id": 1,
+    "name": "ChatGPT",
+    "category": "research",
+    "desc": "Versatile conversational AI for brainstorming, outlining, coding, and research.",
+    "adv": [
+      "Versatility: Handles creative writing to coding.",
+      "Coherent Responses: Strong starting points.",
+      "Overcoming 'blank page anxiety'.",
+      "Language Refinement: Polishes academic vocabulary.",
+      "2026: Used for scripts, reference images and Python simulations (Colab)."
+    ],
+    "lim": [
+      "Risk of Hallucinations: Can fabricate facts.",
+      "Knowledge Cut-offs: Not always up-to-date.",
+      "Generic Language: Requires editing.",
+      "Accessibility Issues (VPN required in some regions).",
+      "2026: Tends to agree with the user and to treat all sources as equally reliable."
+    ],
+    "note": "Note: References to GPT-5 reflect future-facing terminology.",
+    "users": 17,
+    "isNew": false,
+    "quotes": [
+      [
+        "Wu Jiayu",
+        "when I keep asking it the same question, it will give me the answer I want, not the one that is correct"
+      ],
+      [
+        "Sha Yunyi",
+        "ChatGPT sometimes presented information from different sources as equally reliable without clearly distinguishing between official documentation, scientific studies, and general descriptions."
+      ],
+      [
+        "Li Chuxuan",
+        "Some initial responses were too long or included information that was not directly related to my topic."
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 2,
+    "name": "DeepSeek",
+    "category": "research",
+    "desc": "Open-source, multi-modal LLM with real-time web search integration.",
+    "adv": [
+      "Integrated Web Search: Real-time info retrieval.",
+      "Provides Specific Examples.",
+      "Improves Readability of complex concepts.",
+      "2026: Useful for cross-checking answers from other chatbots."
+    ],
+    "lim": [
+      "Inconsistent Reliability: Needs fact-checking.",
+      "Insufficient Academic Rigor.",
+      "Verbose Output: Tends to be lengthy.",
+      "Uncontrolled Word Count.",
+      "2026: Omitted key facts between drafts; scripts could sound unnatural when read aloud."
+    ],
+    "note": "",
+    "users": 8,
+    "isNew": false,
+    "quotes": [
+      [
+        "Shao Fangfei",
+        "In its conclusion, it called itself ChatGPT."
+      ],
+      [
+        "Feng Yue",
+        "DeepSeek omitted Bolt Threads as a key player for mycelium leather from its initial draft"
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 3,
+    "name": "Google Gemini",
+    "category": "research",
+    "desc": "Integrated with Google Search for verifying information and accessing sources.",
+    "adv": [
+      "Verifiable Sources: Authentic, citable links.",
+      "Well-Structured Content.",
+      "Strong Design Sense (HTML generation).",
+      "2026: Gemini Pro also used for 10-second video shots and storyboard images."
+    ],
+    "lim": [
+      "General or Inaccurate Details: Requires refinement.",
+      "2026: Some suggested journal articles could not be found; some facts were out of date.",
+      "2026: Video shots fixed at 10 seconds; narration not always generated."
+    ],
+    "note": "",
+    "users": 14,
+    "isNew": false,
+    "quotes": [
+      [
+        "Wong Wae Ming",
+        "The AI provided some journal articles but I could not find them on Google Scholar nor Find@HKUL."
+      ],
+      [
+        "Feng Yue",
+        "Neither Google Gemini and DeepSeek were able to capture this information and listed VitroLabs as an active key player."
+      ],
+      [
+        "Ye Fan",
+        "one image showed a river flowing toward the sky and fish swimming on the ground"
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 4,
+    "name": "Doubao (豆包)",
+    "category": "research",
+    "desc": "ByteDance AI integrated with WeChat/Douyin. Good for Chinese context.",
+    "adv": [
+      "Cost-Effective: Free basic functions.",
+      "Rapid Generation.",
+      "Data Structuring: Organizes text into tables.",
+      "2026: The main video, voice and music tool for many students (via Seedance)."
+    ],
+    "lim": [
+      "Language Focus: Weaker in English.",
+      "Information Reliability.",
+      "Unstable Media Quality.",
+      "Limited Conversational Memory.",
+      "2026: Garbled English text and blurred subtitles inside generated videos."
+    ],
+    "note": "",
+    "users": 11,
+    "isNew": false,
+    "quotes": [
+      [
+        "Chen Jiaqi",
+        "Some English text rendered in the generated scenes was garbled. This problem sometimes persisted after I revised the prompts."
+      ],
+      [
+        "Song Mengqi",
+        "Invented references. Several suggested citations returned nothing on Google Scholar"
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 5,
+    "name": "Grok",
+    "category": "research",
+    "desc": "Used for article content and detailed explanations of complex topics.",
+    "adv": [
+      "Provides in-depth explanations supported by references.",
+      "2026: Used to test whether different platforms give consistent answers."
+    ],
+    "lim": [
+      "Explanations can be overly complex or lengthy."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 6,
+    "name": "SciSpace & PubMed AI",
+    "category": "research",
+    "desc": "SciSpace and PubMed AI for finding and summarising academic literature.",
+    "adv": [
+      "SCISPACE/PubMed: Quick ID of peer-reviewed studies.",
+      "2026: SciSpace helped locate studies on technology acceptance."
+    ],
+    "lim": [
+      "2026: SciSpace misread a percentage as a sample size in one summary."
+    ],
+    "note": "Analyst's Note: LLMs are powerful but unreliable; 'AI for drafts, human for polish'.",
+    "users": 1,
+    "isNew": false,
+    "quotes": [
+      [
+        "Tao Xinrui",
+        "An erroneous summary confused 28% for 28 subjects, misstating sample size."
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 7,
+    "name": "Midjourney",
+    "category": "image",
+    "desc": "Generates high-quality, photorealistic images from text prompts.",
+    "adv": [
+      "8K photorealistic images with high detail.",
+      "Great for product mockups and artistic visuals."
+    ],
+    "lim": [
+      "Accessibility: Requires Discord/VPN.",
+      "Inconsistent Features (e.g., hands).",
+      "Licensing: Subscription needed for commercial use."
+    ],
+    "note": "",
+    "users": 0,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 8,
+    "name": "Canva AI",
+    "category": "image",
+    "desc": "Integrated suite for infographics, layouts, and simple image generation.",
+    "adv": [
+      "User-Friendly: No design skills needed.",
+      "Efficiency: Rapid creation of graphics.",
+      "2026: Used for podcast covers and visuals (school Education account)."
+    ],
+    "lim": [
+      "Limited Customization.",
+      "Inconsistent Output quality.",
+      "Cost: Advanced features require payment."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 9,
+    "name": "Napkin AI",
+    "category": "image",
+    "desc": "Creates conceptual diagrams and flowcharts directly from text.",
+    "adv": [
+      "Convenience: Visuals from pasted text.",
+      "Aesthetics: Clean, minimalist style."
+    ],
+    "lim": [
+      "Misinterpretation of relationships.",
+      "Too simple for data-intensive charts."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": false,
+    "quotes": [
+      [
+        "Li Chuxuan",
+        "Some descriptions in the first diagram were too general and did not accurately represent how different devices work."
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 10,
+    "name": "Jimeng / Dreamina",
+    "category": "image",
+    "desc": "Generates short videos, animations, and storyboards from text.",
+    "adv": [
+      "Effective for storyboards.",
+      "Consistent artistic style."
+    ],
+    "lim": [
+      "Short Duration (5-10s).",
+      "Text Rendering Issues.",
+      "Inconsistent adherence to prompts.",
+      "2026: Characters changed between clips; credits ran out quickly."
+    ],
+    "note": "Analyst's Note: Visual tools are great for ideation but lack fine control.",
+    "users": 7,
+    "isNew": false,
+    "quotes": [
+      [
+        "Xu Hanlu",
+        "Jimeng AI helped me transform my storyboard and written ideas into animated scenes."
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 11,
+    "name": "CapCut / JianYing",
+    "category": "video",
+    "desc": "Video editing app with AI text-to-video, captions, and voiceovers.",
+    "adv": [
+      "User-Friendly Interface.",
+      "Powerful Free Features.",
+      "Efficient Workflow.",
+      "2026: The most common final assembly tool."
+    ],
+    "lim": [
+      "Lacks Emotional Nuance in voice.",
+      "Unnatural Phrasing.",
+      "Paid Features for advanced effects."
+    ],
+    "note": "",
+    "users": 9,
+    "isNew": false,
+    "quotes": [
+      [
+        "Zhu Zilan",
+        "The generated voice-over needed to be synchronized with scene timing and subtitles."
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 12,
+    "name": "Synthesia AI",
+    "category": "video",
+    "desc": "Creates informational videos using AI avatars and scripts.",
+    "adv": [
+      "No camera/actors needed.",
+      "Professional look."
+    ],
+    "lim": [
+      "High Pricing.",
+      "Struggles to match duration to script."
+    ],
+    "note": "",
+    "users": 0,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 13,
+    "name": "Sora & Kling",
+    "category": "video",
+    "desc": "Advanced text-to-video models for high-fidelity clips.",
+    "adv": [
+      "High visual quality.",
+      "Matches described scenarios closely.",
+      "2026: Kling used with reference locking to keep characters consistent."
+    ],
+    "lim": [
+      "Short Clip Duration (5-10s).",
+      "Narrative Coherence issues.",
+      "No Native Audio.",
+      "2026: Kling struggled with unusual characters and hands."
+    ],
+    "note": "Analyst's Note: Trade-off between automation and narrative control.",
+    "users": 1,
+    "isNew": false,
+    "quotes": [
+      [
+        "Zhang Xinran",
+        "Kling cannot reliably produce a single-eye character, and finger count and shape are unstable"
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 14,
+    "name": "Suno",
+    "category": "audio",
+    "desc": "Creates complete songs (vocals + music) from text prompts.",
+    "adv": [
+      "Aligns well with themes/moods.",
+      "Effective for custom background audio.",
+      "2026: Turned research content into an original educational song."
+    ],
+    "lim": [
+      "Vocals often cannot be removed."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 15,
+    "name": "ElevenLabs",
+    "category": "audio",
+    "desc": "Sophisticated text-to-speech for natural voiceovers.",
+    "adv": [
+      "Clear, lifelike narration.",
+      "Elevates production value."
+    ],
+    "lim": [
+      "Limited Voice Selection.",
+      "Unnatural Phrasing in long sentences.",
+      "Usage Quota limits.",
+      "2026: Two different voices could sound alike when combined; pause tags sounded mechanical."
+    ],
+    "note": "Analyst's Note: Audio tools offer polish but struggle with jargon.",
+    "users": 4,
+    "isNew": false,
+    "quotes": [
+      [
+        "Shao Fangfei",
+        "At first, I thought it was extremely realistic."
+      ],
+      [
+        "Shao Fangfei",
+        "when they were combined, I felt they sounded a little similar, although they have different accents."
+      ]
+    ],
+    "who": ""
+  },
+  {
+    "id": 16,
+    "name": "Grammarly",
+    "category": "writing",
+    "desc": "Writing assistant for grammar, spelling, and tone.",
+    "adv": [
+      "Identifies small errors.",
+      "Suggests professional academic language."
+    ],
+    "lim": [
+      "Restricted free version.",
+      "Flags technical terms incorrectly."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 17,
+    "name": "QuillBot",
+    "category": "writing",
+    "desc": "Paraphrasing tool to humanize or rephrase text.",
+    "adv": [
+      "Improves readability.",
+      "Checks fluency."
+    ],
+    "lim": [
+      "'Humanized' output can sound unnatural."
+    ],
+    "note": "Analyst's Note: These are digital proofreaders, not editors.",
+    "users": 0,
+    "isNew": false,
+    "quotes": [],
+    "who": ""
+  },
+  {
+    "id": 18,
+    "name": "Perplexity",
+    "category": "research",
+    "desc": "AI search engine that answers with cited sources.",
+    "adv": [
+      "Clear, source-grounded answers.",
+      "Good for organising an unfamiliar topic.",
+      "Separated similar products and flagged regional differences."
+    ],
+    "lim": [
+      "Free version has restricted access.",
+      "One trial returned no answer after a sign-in prompt."
+    ],
+    "note": "",
+    "users": 6,
+    "isNew": true,
+    "quotes": [
+      [
+        "Ho Hau Wo",
+        "Perplexity was effective in organizing an unfamiliar subject and identifying material for further reading."
+      ],
+      [
+        "Wang Beatrice R",
+        "reliable in its provided sources"
+      ],
+      [
+        "Tao Xinrui",
+        "The Perplexity trial was frustrating, as a specific query resulted in no productive output."
+      ]
+    ],
+    "who": "Ho Hau Wo, Lam Hiu Laam, Lee Chin Ting Jeff, Tao Xinrui, Wang Beatrice R, Zhang Xinran"
+  },
+  {
+    "id": 19,
+    "name": "Claude / Claude Code",
+    "category": "research",
+    "desc": "Anthropic's assistant, used for scripts, storyboards, fact checks and (as Claude Code) building artefacts.",
+    "adv": [
+      "Saved time on structure and wording.",
+      "Web search helped check claims.",
+      "Good at organising article sections."
+    ],
+    "lim": [
+      "Some sources found were industry blogs.",
+      "Drafts still needed fact-checking and rewording.",
+      "Did not always list explicit sources."
+    ],
+    "note": "",
+    "users": 5,
+    "isNew": true,
+    "quotes": [
+      [
+        "Lam Yin Kwan",
+        "Saved time on structure and wording; the idea, audience and scene changes are my own."
+      ]
+    ],
+    "who": "Lam Yin Kwan, Qiu Zichen, Shao Fangfei, Wang Beatrice R, Zhang Xinran"
+  },
+  {
+    "id": 20,
+    "name": "Poe",
+    "category": "research",
+    "desc": "Platform giving access to many chatbots and media models in one place.",
+    "adv": [
+      "Produced outlines, scripts and clickable HTML diagrams and mini-games.",
+      "Helped write detailed prompts for other generators."
+    ],
+    "lim": [
+      "Video generation failed or gave very short clips.",
+      "Game graphics limited to simple emoji."
+    ],
+    "note": "",
+    "users": 3,
+    "isNew": true,
+    "quotes": [
+      [
+        "Chen Siyi",
+        "most of the free AI video generation tools today can only produce short clips, and it is hard to keep the visual elements consistent"
+      ],
+      [
+        "Xu Jingyi",
+        "The interactive diagram and mini-game could only use simple emoji as characters, so their presentation was fairly basic."
+      ]
+    ],
+    "who": "Chen Siyi, Lam Hiu Laam, Xu Jingyi"
+  },
+  {
+    "id": 21,
+    "name": "Qwen (incl. Qwen3-TTS)",
+    "category": "research",
+    "desc": "Alibaba's model family, used for scripts and, as Qwen3-TTS, for local voice synthesis.",
+    "adv": [
+      "Wrote actor lines and scripts.",
+      "Qwen3-TTS created synthetic voices for timed dialogue."
+    ],
+    "lim": [
+      "Rhyming lines came at the cost of clear science explanations."
+    ],
+    "note": "",
+    "users": 3,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi, Ho Kam Fai, Shao Fangfei"
+  },
+  {
+    "id": 22,
+    "name": "Kimi",
+    "category": "research",
+    "desc": "Moonshot AI chatbot with web search.",
+    "adv": [
+      "Quick topic overviews.",
+      "Useful as one of several models compared side by side."
+    ],
+    "lim": [
+      "Its search results disagreed with other models, showing gaps in its sources."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi, Shao Fangfei"
+  },
+  {
+    "id": 23,
+    "name": "NotebookLM",
+    "category": "research",
+    "desc": "Google notebook that builds study guides, audio and video overviews from uploaded sources.",
+    "adv": [
+      "Grounded in the student's own uploaded papers.",
+      "Fast, with accurate subtitles."
+    ],
+    "lim": [
+      "Video overviews come in fixed lengths that did not fit a 3-5 minute brief.",
+      "Occasionally reworded or invented examples not in the paper."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Feng Xingyi, Zhang Xinran"
+  },
+  {
+    "id": 24,
+    "name": "RedNote AI (Diandian) & AskKow",
+    "category": "research",
+    "desc": "AI assistants inside Xiaohongshu (RedNote) that summarise posts and videos.",
+    "adv": [
+      "Good for discovering everyday examples and questions.",
+      "Helped move from basic explanations to specific projects."
+    ],
+    "lim": [
+      "Summaries are not a substitute for the original sources.",
+      "AskKow answers were similar to DeepSeek's."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi, Xu Hanlu"
+  },
+  {
+    "id": 25,
+    "name": "Consensus",
+    "category": "research",
+    "desc": "AI search engine for peer-reviewed research.",
+    "adv": [
+      "Found relevant studies quickly."
+    ],
+    "lim": [
+      "Some results were too general for the topic."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [
+      [
+        "Li Chuxuan",
+        "Some papers were about AR technology or accessibility in general, rather than captioning glasses specifically."
+      ]
+    ],
+    "who": "Li Chuxuan"
+  },
+  {
+    "id": 26,
+    "name": "Elicit & PDFSummarizer Pro",
+    "category": "research",
+    "desc": "Research assistants for finding papers and summarising PDFs.",
+    "adv": [
+      "Elicit summary tables were easy to read and consistent with the cited sources."
+    ],
+    "lim": [
+      "Sources were dominated by Western articles and products."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi"
+  },
+  {
+    "id": 27,
+    "name": "ChatHub",
+    "category": "research",
+    "desc": "Sends one prompt to several AI models at once and compares their answers.",
+    "adv": [
+      "Six models answered the same question side by side.",
+      "Built-in comparison and summary tool."
+    ],
+    "lim": [
+      "Answers still needed cross-checking in a separate document."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [
+      [
+        "Shao Fangfei",
+        "Comparing them side-by- side helped me form a comprehensive understanding of the topic"
+      ]
+    ],
+    "who": "Shao Fangfei"
+  },
+  {
+    "id": 28,
+    "name": "ChatGLM",
+    "category": "research",
+    "desc": "Zhipu AI chatbot used for background research and webpage design.",
+    "adv": [
+      "Helped improve the design of a webpage."
+    ],
+    "lim": [
+      "One recommended product link was unavailable."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Siyi"
+  },
+  {
+    "id": 29,
+    "name": "Nano Banana",
+    "category": "image",
+    "desc": "Google's Gemini image model for storyboards and visual summaries.",
+    "adv": [
+      "Fast storyboard and diagram images.",
+      "Better at images than text chatbots."
+    ],
+    "lim": [
+      "Added its own assumptions and produced physically impossible scenes.",
+      "Sometimes refused revisions."
+    ],
+    "note": "",
+    "users": 3,
+    "isNew": true,
+    "quotes": [
+      [
+        "Ye Fan",
+        "These tools are more effective at generating images than DeepSeek."
+      ],
+      [
+        "Feng Yue",
+        "Diagrams were generated within seconds by Nano Banana and Eraser, and video was created within 10 minutes by Runway."
+      ]
+    ],
+    "who": "Chen Xiaoxi, Feng Yue, Ye Fan"
+  },
+  {
+    "id": 30,
+    "name": "Eraser",
+    "category": "image",
+    "desc": "AI diagram tool that builds technical diagrams from text.",
+    "adv": [
+      "Asks the user for key choices, giving more precise diagrams.",
+      "Filled in missing technical details."
+    ],
+    "lim": [
+      "Added details could be wrong if not checked."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [
+      [
+        "Feng Yue",
+        "Eraser required more interactive user input than Google Nano Banana, which allowed for better precision."
+      ]
+    ],
+    "who": "Feng Yue"
+  },
+  {
+    "id": 31,
+    "name": "Seedance",
+    "category": "video",
+    "desc": "ByteDance video model, used inside Doubao, Dreamina, Manus and Heygem.",
+    "adv": [
+      "High-quality short clips with voice.",
+      "Segment-by-segment generation gave control over pacing."
+    ],
+    "lim": [
+      "Ignored reference images at times.",
+      "Occasional visual bugs and cut-off lines.",
+      "Tokens and credits used up quickly."
+    ],
+    "note": "",
+    "users": 7,
+    "isNew": true,
+    "quotes": [
+      [
+        "Chen Xiaoxi",
+        "Seedance did not follow the samples and generated a video with three robots that replaced my sleep-tracking wearable characters."
+      ],
+      [
+        "Ye Fan",
+        "The rapid consumption of tokens has been a major challenge as well."
+      ]
+    ],
+    "who": "Chen Xiaoxi, Feng Xingyi, Ho Kam Fai, Lam Hiu Laam, Mok Chi Wa, Qiu Zichen, Ye Fan"
+  },
+  {
+    "id": 32,
+    "name": "HeyGen (Video Agent)",
+    "category": "video",
+    "desc": "Avatar and agent-based video maker with voices and music.",
+    "adv": [
+      "Fast first versions from a script.",
+      "Separate voices for each character.",
+      "Generated background music."
+    ],
+    "lim": [
+      "Character colours and style changed between scenes.",
+      "Long rebuild times.",
+      "Free quota blocked revisions."
+    ],
+    "note": "",
+    "users": 3,
+    "isNew": true,
+    "quotes": [
+      [
+        "Lin Ziran",
+        "HeyGen quickly produced a playable first version, which helped me review the overall story."
+      ],
+      [
+        "Lin Ziran",
+        "an actual attempt to generate the revised video was blocked by the free quota limit."
+      ]
+    ],
+    "who": "Lam Yin Kwan, Lin Ziran, Wu Jiayu"
+  },
+  {
+    "id": 33,
+    "name": "Runway",
+    "category": "video",
+    "desc": "Text- and image-to-video generator for cinematic footage.",
+    "adv": [
+      "Produced a video in about 10 minutes.",
+      "Realistic nature and wildlife footage."
+    ],
+    "lim": [
+      "Short clips only.",
+      "Generation uses a lot of credits."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Feng Yue, Sha Yunyi"
+  },
+  {
+    "id": 34,
+    "name": "MiniMax (H3, Music, Design)",
+    "category": "video",
+    "desc": "Chinese model family for video (Hailuo/H3), music and design.",
+    "adv": [
+      "Followed detailed instructions on keeping props fixed between shots.",
+      "Music and voice generation."
+    ],
+    "lim": [
+      "A local decoding error needed a staged workflow."
+    ],
+    "note": "",
+    "users": 3,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi, Feng Xingyi, Ho Kam Fai"
+  },
+  {
+    "id": 35,
+    "name": "Wan",
+    "category": "video",
+    "desc": "Open video generation models (Wan 2.2 and Wan 3.0).",
+    "adv": [
+      "Image-to-video kept a recurring presenter.",
+      "Can run locally or through scripts."
+    ],
+    "lim": [
+      "Mouth movement is not synchronised with speech."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Ho Kam Fai, Lee Chin Ting Jeff"
+  },
+  {
+    "id": 36,
+    "name": "ComfyUI",
+    "category": "video",
+    "desc": "Node-based local workflow for image and video models.",
+    "adv": [
+      "Passed the last frame of one shot into the next for continuity.",
+      "Allowed regenerating a single shot without redoing the rest."
+    ],
+    "lim": [
+      "Needs local hardware set-up.",
+      "Lower resolution was chosen to finish in time."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Ho Kam Fai"
+  },
+  {
+    "id": 37,
+    "name": "Free online image-to-video sites",
+    "category": "video",
+    "desc": "EzMaker AI, GetVideoAI, PixVerse and Vidu, compared as free alternatives.",
+    "adv": [
+      "Quick to try in a browser."
+    ],
+    "lim": [
+      "Only 4-5 second clips on free tiers.",
+      "Sign-in or credit walls stopped the tests."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Ho Kam Fai"
+  },
+  {
+    "id": 38,
+    "name": "Higgsfield",
+    "category": "video",
+    "desc": "AI video platform for animated scenes from character references and storyboards.",
+    "adv": [
+      "Turned storyboards and character references into animated scenes."
+    ],
+    "lim": [
+      "Early versions mixed narration, on-screen text and device speech, making the interaction unclear."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Ho Hau Wo"
+  },
+  {
+    "id": 39,
+    "name": "Heygem",
+    "category": "video",
+    "desc": "Video-making assistant with a Seedance feature.",
+    "adv": [
+      "Kept visual style consistent across the whole video."
+    ],
+    "lim": [
+      "Needed timestamp-specific instructions to fix mismatches and transitions."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Lam Hiu Laam"
+  },
+  {
+    "id": 40,
+    "name": "LibTV",
+    "category": "video",
+    "desc": "Image and video platform (Lib Image 2.5 Pro).",
+    "adv": [
+      "Attractive texture and visual finish."
+    ],
+    "lim": [
+      "Scientifically implausible magnetic-field image, so it was rejected."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Qiu Zichen"
+  },
+  {
+    "id": 41,
+    "name": "Animag AI & Anijam",
+    "category": "video",
+    "desc": "AI animation generators for turning scripts and stills into animation.",
+    "adv": [
+      "Prompts could be prepared from an existing script and stills."
+    ],
+    "lim": [
+      "Animation was not generated within the free plan and time available."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [
+      [
+        "Liu Christopher",
+        "the animation was not successfully generated due to running out of time and the free plan limitation."
+      ]
+    ],
+    "who": "Liu Christopher"
+  },
+  {
+    "id": 42,
+    "name": "There's An AI For That (TAAFT)",
+    "category": "video",
+    "desc": "Directory site used to access free video and image generators.",
+    "adv": [
+      "Easy access to many generators."
+    ],
+    "lim": [
+      "Video was eight seconds and off-topic.",
+      "Images were rough."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [
+      [
+        "Xu Jingyi",
+        "The AI could not directly interpret the video script; more explicit prompts were needed to guide it."
+      ]
+    ],
+    "who": "Xu Jingyi"
+  },
+  {
+    "id": 43,
+    "name": "Microsoft Clipchamp & Vrew",
+    "category": "video",
+    "desc": "Video editors with AI voiceover (Clipchamp) and AI transcription for subtitles (Vrew, planned).",
+    "adv": [
+      "AI English voiceover synced to scenes.",
+      "Transcription to check subtitle timing."
+    ],
+    "lim": [
+      "Narration still needed manual syncing."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Tao Xinrui"
+  },
+  {
+    "id": 44,
+    "name": "Edge TTS",
+    "category": "audio",
+    "desc": "Free Microsoft text-to-speech voices, used through scripts.",
+    "adv": [
+      "Free and scriptable narration.",
+      "Durations could be fitted to a timing plan."
+    ],
+    "lim": [
+      "Used as a supporting tool; students did not evaluate voice quality in detail."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Lee Chin Ting Jeff, Lin Ziran"
+  },
+  {
+    "id": 45,
+    "name": "Seed Audio",
+    "category": "audio",
+    "desc": "ByteDance voice generation model.",
+    "adv": [
+      "Generated character voice clips for the animation."
+    ],
+    "lim": [
+      "Clips still needed checking against the script and scene timing."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi"
+  },
+  {
+    "id": 46,
+    "name": "Codex",
+    "category": "agent",
+    "desc": "OpenAI coding agent used to build websites, animations, subtitles and whole videos.",
+    "adv": [
+      "Precise control over text layers, subtitles and timing.",
+      "Could edit visuals, text and the player together.",
+      "Helped troubleshoot specific production issues."
+    ],
+    "lim": [
+      "Joining and speeding up clips shifted subtitle timings.",
+      "Outputs still needed checking for readability.",
+      "Risk of the AI doing most of the work and writing the report."
+    ],
+    "note": "",
+    "users": 8,
+    "isNew": true,
+    "quotes": [
+      [
+        "Chen Jiaqi",
+        "Joining the clips and adjusting their speed shifted some subtitle timings."
+      ],
+      [
+        "Zhu Zilan",
+        "This helped me troubleshoot specific production issues."
+      ]
+    ],
+    "who": "Chen Jiaqi, Ho Kam Fai, Lee Chin Ting Jeff, Lin Ziran, Qiu Zichen, Tao Xinrui, Wong Wae Ming, Zhu Zilan"
+  },
+  {
+    "id": 47,
+    "name": "WorkBuddy",
+    "category": "agent",
+    "desc": "Tencent AI agent for research, asset creation and video assembly, with built-in skills.",
+    "adv": [
+      "Produced many consistent visual assets.",
+      "Joined short clips into longer pieces.",
+      "Drafted first scripts."
+    ],
+    "lim": [
+      "Put lab-only figures straight into conclusions.",
+      "Some citations could not be found."
+    ],
+    "note": "",
+    "users": 6,
+    "isNew": true,
+    "quotes": [
+      [
+        "Tao Xinrui",
+        "Diagrams of faces and numbers made abstract ideas tangible."
+      ]
+    ],
+    "who": "Chen Xiaoxi, Feng Xingyi, Qiu Zichen, Song Mengqi, Tan Yining, Tao Xinrui"
+  },
+  {
+    "id": 48,
+    "name": "Manus",
+    "category": "agent",
+    "desc": "General AI agent, used here to make short video clips with music via Seedance.",
+    "adv": [
+      "Short clips with suitable background music."
+    ],
+    "lim": [
+      "Only brief clips, not a full long-form video.",
+      "Mixing its clips with other tools broke style continuity."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Lam Hiu Laam, Mok Chi Wa"
+  },
+  {
+    "id": 49,
+    "name": "OpenClaw & Hermes Agent",
+    "category": "agent",
+    "desc": "Open-source agents used to orchestrate video production (narration, shots, subtitles, assembly).",
+    "adv": [
+      "Automated a multi-step production pipeline.",
+      "Kept a production log of each step."
+    ],
+    "lim": [
+      "Logs needed checking to know what was actually done."
+    ],
+    "note": "",
+    "users": 2,
+    "isNew": true,
+    "quotes": [],
+    "who": "Chen Xiaoxi, Lee Chin Ting Jeff"
+  },
+  {
+    "id": 50,
+    "name": "Sayo.ai",
+    "category": "agent",
+    "desc": "AI app generator for building web games from a prompt.",
+    "adv": [
+      "Quick attempt at an HTML5 game from a prompt."
+    ],
+    "lim": [
+      "The generated app showed only a black screen."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [
+      [
+        "Liu Christopher",
+        "Sayo seemed to have used ChatGPT (Luna) to generate the app, but the app was a black screen."
+      ]
+    ],
+    "who": "Liu Christopher"
+  },
+  {
+    "id": 51,
+    "name": "Figma Make",
+    "category": "agent",
+    "desc": "Figma's AI website and prototype builder.",
+    "adv": [
+      "Built a working website from a prompt."
+    ],
+    "lim": [
+      "Paid plan needed for enough credits."
+    ],
+    "note": "",
+    "users": 1,
+    "isNew": true,
+    "quotes": [],
+    "who": "Wang Beatrice R"
+  }
+];
 
     // --- Populate Grid ---
     const grid = document.getElementById('cards-grid');
@@ -558,16 +1627,17 @@
     function renderCards(filter) {
         grid.innerHTML = '';
         tools.forEach(tool => {
-            if (filter === 'all' || tool.category === filter) {
+            if (filter === 'all' || tool.category === filter || (filter === 'new' && tool.isNew)) {
                 const card = document.createElement('div');
                 card.className = 'card';
                 card.innerHTML = `
                     <div class="card-header">
-                        <span class="card-type">${getCategoryName(tool.category)}</span>
+                        <span class="card-type">${getCategoryName(tool.category)}${tool.isNew ? ' <span class="new-badge">New in 2026</span>' : ''}</span>
                         <h3 class="card-title">${tool.name}</h3>
                     </div>
                     <div class="card-body">
                         <p class="card-desc">${tool.desc}</p>
+                        <p class="usage-line">${tool.users > 0 ? `2026 cohort: used by ${tool.users} student${tool.users > 1 ? 's' : ''}` : 'Not used by the 2026 cohort'}</p>
                         <button class="view-btn" onclick="openModal(${tool.id})">View Analysis</button>
                     </div>
                 `;
@@ -582,7 +1652,8 @@
             'image': 'Image Generation',
             'video': 'Video & Multimodal',
             'audio': 'Audio & Music',
-            'writing': 'Writing Aid'
+            'writing': 'Writing Aid',
+            'agent': 'Coding & AI Agent'
         };
         return names[cat] || 'General';
     }
@@ -597,7 +1668,7 @@
                 // Simple approximation for demo; ideally use IDs
             }
         }
-        event.target.classList.add('active');
+        if (window.event && window.event.target) window.event.target.classList.add('active');
         renderCards(category);
     }
 
@@ -626,6 +1697,14 @@
                 <div class="detail-title" style="color: #dc3545;">Limitations</div>
                 <ul class="detail-list">${limHtml}</ul>
             </div>
+            ${tool.quotes.length ? `<div class="detail-section">
+                <div class="detail-title">What Students Said (2026)</div>
+                ${tool.quotes.map(q => `<blockquote class="student-quote">"${q[1]}"<cite>${q[0]}</cite></blockquote>`).join('')}
+            </div>` : ''}
+            ${tool.who ? `<div class="detail-section">
+                <div class="detail-title">Used by (2026)</div>
+                <p>${tool.who}</p>
+            </div>` : ''}
             ${tool.note ? `<div class="analyst-note">${tool.note}</div>` : ''}
         `;
         
